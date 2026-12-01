@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { SequentialIdGenerator } from "./sequential-id-generator.ts";
+import { SequentialIdGenerator } from "../../../../src/shared/infrastructure/id/sequential-id-generator.ts";
 
 describe("SequentialIdGenerator", () => {
 	test("generates predictable ids in sequence", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { DomainError } from "./domain-error.ts";
+import { DomainError } from "../../../src/shared/domain/domain-error.ts";
 
 describe("DomainError", () => {
 	test("carries a stable code and a readable message", () => {
