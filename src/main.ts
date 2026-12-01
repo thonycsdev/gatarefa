@@ -1,1 +1,1 @@
-console.log("MAIN FILE")
+console.log("MAIN FILE");
