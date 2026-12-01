@@ -51,6 +51,7 @@ src/
     infrastructure/  adapters implementing the ports (database, security, email, ...)
     presentation/    HTTP routes and guards
 drizzle/             database migrations
+tests/               unit tests, mirroring the src/ layout
 tests/integration/   integration tests
 ```
 

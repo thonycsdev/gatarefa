@@ -18,7 +18,7 @@ Backend for **Gatarefa**, a mobile app where a couple shares the household routi
 - **Runtime and package manager:** Bun (version pinned in `package.json` → `packageManager`). Use `bun` / `bunx`, never npm, yarn or pnpm. Let Bun regenerate `bun.lock`; never edit it by hand.
 - **Language:** TypeScript in strict mode with `noUncheckedIndexedAccess` and `verbatimModuleSyntax` (use `import type` for type-only imports).
 - **Lint and format:** Biome (tabs, double quotes, organized imports).
-- **Tests:** `bun test`. Unit tests sit next to the code; integration tests go in `tests/integration/`.
+- **Tests:** `bun test`. Unit tests live in `tests/`, mirroring the path of the file under test inside `src/` (`src/shared/domain/domain-error.ts` → `tests/shared/domain/domain-error.test.ts`). Integration tests go in `tests/integration/`. Thin adapters that only delegate to a third-party API (`SystemClock`, `UuidV7IdGenerator`) get no tests.
 - **Database:** relational, accessed through Drizzle ORM with versioned migrations in `drizzle/` (RNF-26, RNF-27). The engine itself is still open (Q-02); Drizzle is not installed yet.
 
 Scripts are in `package.json`. The green gate before every commit is `bun run typecheck`, `bun run lint:check` and `bun test`, all passing.
