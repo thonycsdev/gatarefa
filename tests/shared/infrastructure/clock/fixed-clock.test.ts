@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { FixedClock } from "../../../../src/shared/infrastructure/clock/fixed-clock.ts";
+import { FixedClock } from "@/shared/infrastructure/clock/fixed-clock.ts";
 
 describe("FixedClock", () => {
 	test("always returns the instant it was created with", () => {
