@@ -1,0 +1,66 @@
+# Gatarefa
+
+Backend for **Gatarefa**, a mobile app that helps couples share the household routine. Partners register recurring chores with subtasks, split responsibility (fixed, rotating or open), tick them off on a shared checklist in real time, and get reminders at the right moment, so neither has to nag the other. A cat mascot reflects how the week is going.
+
+This repository is the API and the source of truth for the iOS and Android clients.
+
+> **Status:** early scaffold. The module and layer structure is in place, but most files are still empty placeholders.
+
+## Requirements
+
+Product requirements (MVP scope, business rules, non-functional requirements and open questions) live in [`../documentation.md`](../documentation.md). Each requirement has a stable ID (`RF-xx`, `RNF-xx`, `RN-xx`, `Q-xx`) for use in issues, commits and tests.
+
+## Tech stack
+
+- [Bun](https://bun.sh) runtime and package manager
+- TypeScript (strict)
+- [Biome](https://biomejs.dev) for linting and formatting
+- `bun test` for tests
+- Drizzle ORM with versioned migrations (planned)
+
+## Getting started
+
+Prerequisite: Bun, at the version pinned in `package.json` (`packageManager`).
+
+```sh
+bun install
+bun run dev
+```
+
+## Scripts
+
+| Command              | What it does                         |
+| -------------------- | ------------------------------------ |
+| `bun run dev`        | Run the app in watch mode            |
+| `bun run typecheck`  | Type-check with `tsc --noEmit`       |
+| `bun run lint:check` | Check lint and formatting with Biome |
+| `bun run lint:fix`   | Apply Biome fixes and formatting     |
+| `bun test`           | Run the test suite                   |
+
+## Project structure
+
+A modular monolith with hexagonal layers:
+
+```
+src/
+  main.ts            composition root
+  shared/            cross-module building blocks
+  modules/<module>/
+    domain/          entities and business rules, no I/O
+    application/     use cases and the ports they depend on
+    infrastructure/  adapters implementing the ports (database, security, email, ...)
+    presentation/    HTTP routes and guards
+drizzle/             database migrations
+tests/integration/   integration tests
+```
+
+Modules: `identity`, `households`, `tasks`, `notifications` and `insights`.
+
+## Contributing
+
+- Branches are named after their GitHub issue: `<issue-number>-<kebab-summary>`.
+- Commits are small, single-purpose, and pass `typecheck`, `lint:check` and `test`.
+
+## License
+
+[MIT](LICENSE)
