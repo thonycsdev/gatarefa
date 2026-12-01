@@ -61,6 +61,7 @@ Modules: `identity`, `households`, `tasks`, `notifications` and `insights`.
 
 - Branches are named after their GitHub issue: `<issue-number>-<kebab-summary>`.
 - Commits are small, single-purpose, and pass `typecheck`, `lint:check` and `test`.
+- Commit messages follow [Conventional Commits](https://www.conventionalcommits.org) (`feat(tasks): add weekly recurrence`).
 
 ## License
 

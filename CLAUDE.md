@@ -72,5 +72,6 @@ These cost the most when missed; full rules are in `../documentation.md` §4.
 ## Git
 
 - Branches are named after their GitHub issue: `<issue-number>-<kebab-summary>` (e.g. `7-configure-biome-for-lint-and-format`). Work lands on `master` through pull requests.
-- Commits are atomic (one logical change) and green (passing the gate above), with an imperative, lowercase English subject such as `add task creation feature`.
+- Commits are atomic (one logical change) and green (passing the gate above).
+- Commit messages follow [Conventional Commits](https://www.conventionalcommits.org): `<type>(<scope>): <imperative lowercase subject>`, e.g. `feat(tasks): add weekly recurrence`. Types: `feat`, `fix`, `refactor`, `test`, `docs`, `build`, `ci`, `chore`. The scope is the module (`shared`, `identity`, `households`, `tasks`, `notifications`, `insights`) and is left out for repo-wide changes. The body cites the requirement IDs involved; the footer references the issue (`Refs: #18`).
 - Leave out `Co-Authored-By` lines in commits and PRs.
