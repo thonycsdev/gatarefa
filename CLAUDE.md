@@ -18,7 +18,7 @@ Backend for **Gatarefa**, a mobile app where a couple shares the household routi
 - **Runtime and package manager:** Bun (version pinned in `package.json` → `packageManager`). Use `bun` / `bunx`, never npm, yarn or pnpm. Let Bun regenerate `bun.lock`; never edit it by hand.
 - **Language:** TypeScript in strict mode with `noUncheckedIndexedAccess` and `verbatimModuleSyntax` (use `import type` for type-only imports).
 - **Lint and format:** Biome (tabs, double quotes, organized imports).
-- **Tests:** `bun test`. Unit tests sit next to the code; integration tests go in `tests/integration/`.
+- **Tests:** `bun test`. Unit tests live in `tests/`, mirroring the path of the file under test inside `src/` (`src/shared/domain/domain-error.ts` → `tests/shared/domain/domain-error.test.ts`). Tests import production code through the `@/` alias for `src/` (`import { DomainError } from "@/shared/domain/domain-error.ts"`). Integration tests go in `tests/integration/`. Thin adapters that only delegate to a third-party API (`SystemClock`, `UuidV7IdGenerator`) get no tests.
 - **Database:** relational, accessed through Drizzle ORM with versioned migrations in `drizzle/` (RNF-26, RNF-27). The engine itself is still open (Q-02); Drizzle is not installed yet.
 
 Scripts are in `package.json`. The green gate before every commit is `bun run typecheck`, `bun run lint:check` and `bun test`, all passing.
@@ -72,5 +72,6 @@ These cost the most when missed; full rules are in `../documentation.md` §4.
 ## Git
 
 - Branches are named after their GitHub issue: `<issue-number>-<kebab-summary>` (e.g. `7-configure-biome-for-lint-and-format`). Work lands on `master` through pull requests.
-- Commits are atomic (one logical change) and green (passing the gate above), with an imperative, lowercase English subject such as `add task creation feature`.
+- Commits are atomic (one logical change) and green (passing the gate above).
+- Commit messages follow [Conventional Commits](https://www.conventionalcommits.org): `<type>(<scope>): <imperative lowercase subject>`, e.g. `feat(tasks): add weekly recurrence`. Types: `feat`, `fix`, `refactor`, `test`, `docs`, `build`, `ci`, `chore`. The scope is the module (`shared`, `identity`, `households`, `tasks`, `notifications`, `insights`) and is left out for repo-wide changes. The body cites the requirement IDs involved; the footer references the issue (`Refs: #18`).
 - Leave out `Co-Authored-By` lines in commits and PRs.
