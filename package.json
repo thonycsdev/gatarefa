@@ -9,14 +9,18 @@
 		"typecheck": "tsc --noEmit",
 		"test": "bun test",
 		"lint:check": "bunx biome check",
-		"lint:fix": "bunx biome check --write"
+		"lint:fix": "bunx biome check --write",
+		"db:generate": "drizzle-kit generate",
+		"db:migrate": "bun src/shared/infrastructure/database/migrate-database.ts"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.4",
 		"@types/bun": "1.4.2",
+		"drizzle-kit": "^0.31.11",
 		"typescript": "^7.0.2"
 	},
 	"dependencies": {
+		"drizzle-orm": "^0.45.4",
 		"zod": "^4.6.7"
 	}
 }

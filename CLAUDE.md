@@ -19,7 +19,7 @@ Backend for **Gatarefa**, a mobile app where a couple shares the household routi
 - **Language:** TypeScript in strict mode with `noUncheckedIndexedAccess` and `verbatimModuleSyntax` (use `import type` for type-only imports).
 - **Lint and format:** Biome (tabs, double quotes, organized imports).
 - **Tests:** `bun test`. Unit tests live in `tests/`, mirroring the path of the file under test inside `src/` (`src/shared/domain/domain-error.ts` → `tests/shared/domain/domain-error.test.ts`). Tests import production code through the `@/` alias for `src/` (`import { DomainError } from "@/shared/domain/domain-error.ts"`). Integration tests go in `tests/integration/`. Thin adapters that only delegate to a third-party API (`SystemClock`, `UuidV7IdGenerator`) get no tests.
-- **Database:** relational, accessed through Drizzle ORM with versioned migrations in `drizzle/` (RNF-26, RNF-27). The engine itself is still open (Q-02); Drizzle is not installed yet.
+- **Database:** PostgreSQL 17 (Q-02), run locally with `docker compose`. Access goes through Drizzle ORM on Bun's native SQL driver (`drizzle-orm/bun-sql`). Each module declares its tables in `infrastructure/persistence/schema.ts`. Migrations are SQL files in `drizzle/`, generated with `bun run db:generate` and committed; `db:migrate` applies them with Drizzle's migrator, not `drizzle-kit migrate`, which would need a second driver. Never use `drizzle-kit push` (RNF-26, RNF-27).
 
 Scripts are in `package.json`. The green gate before every commit is `bun run typecheck`, `bun run lint:check` and `bun test`, all passing.
 
