@@ -1,0 +1,76 @@
+name: Build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IMAGE_TAG: gatarefa:${{ github.sha }}
+
+jobs:
+  image:
+    name: Docker image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      database:
+        image: postgres:17
+        env:
+          POSTGRES_USER: gatarefa
+          POSTGRES_PASSWORD: gatarefa
+          POSTGRES_DB: gatarefa_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U gatarefa -d gatarefa_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          push: false
+          tags: ${{ env.IMAGE_TAG }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test image
+        env:
+          DATABASE_URL: postgres://gatarefa:gatarefa@localhost:5432/gatarefa_ci
+          JWT_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
+        run: |
+          docker run --rm --network host -e DATABASE_URL -e JWT_SECRET \
+            "$IMAGE_TAG" bun run db:migrate
+          docker run -d --name gatarefa --network host -e DATABASE_URL -e JWT_SECRET \
+            "$IMAGE_TAG"
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://localhost:3000/v1/health; then
+              echo
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Health check did not pass" >&2
+          docker logs gatarefa
+          exit 1
+
+      - name: Report image size
+        run: docker image ls "$IMAGE_TAG"
