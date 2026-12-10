@@ -20,12 +20,27 @@ Product requirements (MVP scope, business rules, non-functional requirements and
 
 ## Getting started
 
-Prerequisite: Bun, at the version pinned in `package.json` (`packageManager`).
+Prerequisites: Bun, at the version pinned in `package.json` (`packageManager`), and Docker with Compose.
 
 ```sh
 bun install
+cp .env.example .env        # development values; Bun loads .env automatically
+docker compose up -d --wait # PostgreSQL 17 on localhost:5432, database gatarefa_local
 bun run dev
 ```
+
+The database keeps its data in the `database-data` named volume, so it survives `docker compose down`. Use `docker compose down -v` to start from an empty database.
+
+### Configuration
+
+The API validates its environment at startup and exits with a list of every missing or invalid variable.
+
+| Variable       | Required | Default | Notes                                   |
+| -------------- | -------- | ------- | --------------------------------------- |
+| `DATABASE_URL` | yes      |         | `postgres://` URL                       |
+| `JWT_SECRET`   | yes      |         | at least 32 characters                  |
+| `PORT`         | no       | `3000`  | integer from 1 to 65535                 |
+| `LOG_LEVEL`    | no       | `info`  | one of `debug`, `info`, `warn`, `error` |
 
 ## Scripts
 
