@@ -17,6 +17,25 @@ jobs:
     name: Bun test
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # Integration tests need PostgreSQL until #6 replaces this with Testcontainers.
+    services:
+      database:
+        image: postgres:17
+        env:
+          POSTGRES_USER: gatarefa
+          POSTGRES_PASSWORD: gatarefa
+          POSTGRES_DB: gatarefa_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U gatarefa -d gatarefa_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://gatarefa:gatarefa@localhost:5432/gatarefa_test
+      # CI-only value; never used outside this disposable job.
+      JWT_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
     steps:
       - name: Check out repository
         uses: actions/checkout@v4

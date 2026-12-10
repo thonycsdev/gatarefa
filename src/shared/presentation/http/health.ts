@@ -10,6 +10,7 @@ export function healthRoutes(dependencies: {
 		{
 			method: "GET",
 			path: "/health",
+			public: true,
 			handler: async () => {
 				const database = await dependencies.checkDatabase();
 				const status: HealthStatus = database === "up" ? "up" : "down";
