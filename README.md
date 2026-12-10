@@ -16,7 +16,7 @@ Product requirements (MVP scope, business rules, non-functional requirements and
 - TypeScript (strict)
 - [Biome](https://biomejs.dev) for linting and formatting
 - `bun test` for tests
-- Drizzle ORM with versioned migrations (planned)
+- PostgreSQL with [Drizzle ORM](https://orm.drizzle.team) and versioned SQL migrations
 
 ## Getting started
 
@@ -26,6 +26,7 @@ Prerequisites: Bun, at the version pinned in `package.json` (`packageManager`), 
 bun install
 cp .env.example .env        # development values; Bun loads .env automatically
 docker compose up -d --wait # PostgreSQL 17 on localhost:5432, database gatarefa_local
+bun run db:migrate
 bun run dev
 ```
 
@@ -44,13 +45,15 @@ The API validates its environment at startup and exits with a list of every miss
 
 ## Scripts
 
-| Command              | What it does                         |
-| -------------------- | ------------------------------------ |
-| `bun run dev`        | Run the app in watch mode            |
-| `bun run typecheck`  | Type-check with `tsc --noEmit`       |
-| `bun run lint:check` | Check lint and formatting with Biome |
-| `bun run lint:fix`   | Apply Biome fixes and formatting     |
-| `bun test`           | Run the test suite                   |
+| Command               | What it does                              |
+| --------------------- | ----------------------------------------- |
+| `bun run dev`         | Run the app in watch mode                 |
+| `bun run typecheck`   | Type-check with `tsc --noEmit`            |
+| `bun run lint:check`  | Check lint and formatting with Biome      |
+| `bun run lint:fix`    | Apply Biome fixes and formatting          |
+| `bun run db:generate` | Generate a SQL migration from the schemas |
+| `bun run db:migrate`  | Apply pending migrations, in order        |
+| `bun test`            | Run the test suite                        |
 
 ## Project structure
 
@@ -65,7 +68,7 @@ src/
     application/     use cases and the ports they depend on
     infrastructure/  adapters implementing the ports (database, security, email, ...)
     presentation/    HTTP routes and guards
-drizzle/             database migrations
+drizzle/             SQL migrations, generated and committed (never `drizzle-kit push`)
 tests/               unit tests, mirroring the src/ layout
 tests/integration/   integration tests
 ```
