@@ -2,6 +2,9 @@ import {
 	ConfigError,
 	loadConfig,
 } from "./shared/infrastructure/config/load-config.ts";
+import { checkDatabaseHealth } from "./shared/infrastructure/database/check-database-health.ts";
+import { createDatabase } from "./shared/infrastructure/database/database-connection.ts";
+import { healthRoutes } from "./shared/presentation/http/health.ts";
 import { helloWorldRoutes } from "./shared/presentation/http/hello-world-routes.ts";
 import { createRouter } from "./shared/presentation/http/router.ts";
 
@@ -16,7 +19,11 @@ function loadConfigOrExit() {
 }
 
 const config = loadConfigOrExit();
-const router = createRouter([...helloWorldRoutes]);
+const database = createDatabase(config.databaseUrl);
+const router = createRouter([
+	...healthRoutes({ checkDatabase: () => checkDatabaseHealth(database) }),
+	...helloWorldRoutes,
+]);
 
 const server = Bun.serve({
 	port: config.port,
