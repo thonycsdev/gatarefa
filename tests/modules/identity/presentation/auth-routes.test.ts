@@ -273,3 +273,59 @@ describe("POST /v1/auth/refresh", () => {
 		expect(response.status).toBe(401);
 	});
 });
+
+describe("POST /v1/auth/logout", () => {
+	let refreshToken: string;
+
+	beforeEach(async () => {
+		const response = await router(postJson("/v1/auth/register", validBody));
+		refreshToken = (
+			(await response.json()) as { tokens: { refreshToken: string } }
+		).tokens.refreshToken;
+	});
+
+	test("answers 204 with no body, without needing an access token", async () => {
+		const response = await router(
+			postJson("/v1/auth/logout", { refreshToken }),
+		);
+
+		expect(response.status).toBe(204);
+		expect(await response.text()).toBe("");
+	});
+
+	test("the refresh token answers 401 on refresh afterwards", async () => {
+		await router(postJson("/v1/auth/logout", { refreshToken }));
+
+		const response = await router(
+			postJson("/v1/auth/refresh", { refreshToken }),
+		);
+
+		expect(response.status).toBe(401);
+		expect(await errorCode(response)).toBe("invalid_refresh_token");
+	});
+
+	test("answers 204 again when logging out twice", async () => {
+		await router(postJson("/v1/auth/logout", { refreshToken }));
+
+		const response = await router(
+			postJson("/v1/auth/logout", { refreshToken }),
+		);
+
+		expect(response.status).toBe(204);
+	});
+
+	test("answers 204 for an unknown refresh token, revealing nothing", async () => {
+		const response = await router(
+			postJson("/v1/auth/logout", { refreshToken: "unknown-token" }),
+		);
+
+		expect(response.status).toBe(204);
+	});
+
+	test("answers 400 malformed_request without a refresh token", async () => {
+		const response = await router(postJson("/v1/auth/logout", {}));
+
+		expect(response.status).toBe(400);
+		expect(await errorCode(response)).toBe("malformed_request");
+	});
+});
