@@ -10,6 +10,7 @@ describe("getCurrentUser", () => {
 			name: "Ana",
 			email: "ana@example.com",
 			passwordHash: "secret-hash",
+			termsAcceptedAt: Temporal.Instant.from("2026-12-10T12:00:00Z"),
 			createdAt: Temporal.Instant.from("2026-12-10T12:00:00Z"),
 		});
 

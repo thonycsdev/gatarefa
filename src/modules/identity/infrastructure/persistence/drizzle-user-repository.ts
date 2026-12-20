@@ -24,14 +24,22 @@ export class DrizzleUserRepository implements UserRepository {
 			.from(users)
 			.where(condition)
 			.limit(1);
-		return row ? { ...row, createdAt: toInstant(row.createdAt) } : null;
+		return row
+			? {
+					...row,
+					termsAcceptedAt: toInstant(row.termsAcceptedAt),
+					createdAt: toInstant(row.createdAt),
+				}
+			: null;
 	}
 
 	async add(user: User): Promise<void> {
 		try {
-			await this.database
-				.insert(users)
-				.values({ ...user, createdAt: toDate(user.createdAt) });
+			await this.database.insert(users).values({
+				...user,
+				termsAcceptedAt: toDate(user.termsAcceptedAt),
+				createdAt: toDate(user.createdAt),
+			});
 		} catch (error) {
 			if (isEmailUniqueViolation(error)) throw emailAlreadyRegistered();
 			throw error;

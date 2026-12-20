@@ -13,6 +13,7 @@ const validInput = {
 	email: "Ana@Example.com",
 	password: "12345678",
 	timezone: "America/Sao_Paulo",
+	acceptedTerms: true,
 };
 
 let unitOfWork: InMemoryIdentityUnitOfWork;
@@ -124,6 +125,22 @@ describe("registerUser", () => {
 		await expect(
 			register({ ...validInput, email: "  ANA@example.com " }),
 		).rejects.toMatchObject({ code: "email_already_registered" });
+	});
+
+	test("stores the moment the terms were accepted (RNF-11)", async () => {
+		await register(validInput);
+
+		expect(unitOfWork.users.users.get("id-2")?.termsAcceptedAt).toEqual(now);
+	});
+
+	test.each([
+		["false", { ...validInput, acceptedTerms: false }],
+		["missing", { ...validInput, acceptedTerms: undefined }],
+	])("rejects terms %s without writing anything (RNF-11)", async (_, input) => {
+		await expect(register(input)).rejects.toMatchObject({
+			code: "terms_not_accepted",
+		});
+		expect(unitOfWork.users.users.size).toBe(0);
 	});
 
 	test("rejects a short password without writing anything", async () => {

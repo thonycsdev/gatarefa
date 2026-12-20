@@ -22,6 +22,13 @@
       "when": 1796943903616,
       "tag": "0002_create_retired_refresh_tokens",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797725934184,
+      "tag": "0003_add_terms_accepted_at_to_users",
+      "breakpoints": true
     }
   ]
 }

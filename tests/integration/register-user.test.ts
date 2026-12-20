@@ -63,6 +63,7 @@ describe("register user against PostgreSQL", () => {
 			email: emailFor("ana").toUpperCase(),
 			password: "12345678",
 			timezone: "America/Sao_Paulo",
+			acceptedTerms: true,
 		});
 		createdHouseholds.push(result.household.id);
 
@@ -71,6 +72,7 @@ describe("register user against PostgreSQL", () => {
 			.from(users)
 			.where(eq(users.id, result.user.id));
 		expect(user?.email).toBe(emailFor("ana"));
+		expect(user?.termsAcceptedAt).toBeInstanceOf(Date);
 		expect(user?.passwordHash).toStartWith("$2b$12$");
 		expect(
 			await passwordHasher.verify("12345678", user?.passwordHash ?? ""),
@@ -97,6 +99,7 @@ describe("register user against PostgreSQL", () => {
 			email: emailFor("session"),
 			password: "12345678",
 			timezone: "UTC",
+			acceptedTerms: true,
 		});
 		createdHouseholds.push(result.household.id);
 
@@ -120,6 +123,7 @@ describe("register user against PostgreSQL", () => {
 			email: emailFor("race"),
 			password: "12345678",
 			timezone: "UTC",
+			acceptedTerms: true,
 		};
 		const results = await Promise.allSettled([
 			register(input),
@@ -145,6 +149,7 @@ describe("register user against PostgreSQL", () => {
 			name: "Duplicate",
 			email: emailFor("duplicate"),
 			passwordHash: "x",
+			termsAcceptedAt: Temporal.Now.instant(),
 			createdAt: Temporal.Now.instant(),
 		};
 		await repository.add(user);
@@ -165,6 +170,7 @@ describe("register user against PostgreSQL", () => {
 					name: "Rollback",
 					email,
 					passwordHash: "x",
+					termsAcceptedAt: Temporal.Now.instant(),
 					createdAt: Temporal.Now.instant(),
 				});
 				await householdRepository.add({

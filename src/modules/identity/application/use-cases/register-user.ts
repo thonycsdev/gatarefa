@@ -2,6 +2,7 @@ import type { Clock } from "../../../../shared/application/clock.ts";
 import type { IdGenerator } from "../../../../shared/application/id-generator.ts";
 import { createHousehold } from "../../domain/household.ts";
 import {
+	assertTermsAccepted,
 	assertValidPassword,
 	createUser,
 	emailAlreadyRegistered,
@@ -20,6 +21,8 @@ export type RegisterUserInput = {
 	email: string;
 	password: string;
 	timezone: string;
+	/** Must be `true`; the acceptance instant is stored (RNF-11). */
+	acceptedTerms?: boolean | undefined;
 };
 
 export type RegisterUserOutput = {
@@ -35,7 +38,8 @@ export type RegisterUser = (
 /**
  * Creates an account and its household, with the new user as `owner`
  * (RF-01, RF-04), and signs the new user in on this device (RF-02, RNF-03).
- * The password is stored only as a hash (RNF-02).
+ * The password is stored only as a hash (RNF-02), and the acceptance of the
+ * Terms of Use is recorded with its date (RNF-11).
  */
 export function registerUser(
 	dependencies: IssueSessionDependencies & {
@@ -48,6 +52,7 @@ export function registerUser(
 	const { passwordHasher, unitOfWork, clock, idGenerator } = dependencies;
 
 	return async (input) => {
+		assertTermsAccepted(input.acceptedTerms);
 		assertValidPassword(input.password);
 		const now = clock.now();
 		const email = normalizeEmail(input.email);
@@ -68,6 +73,7 @@ export function registerUser(
 			name: input.name,
 			email,
 			passwordHash: await passwordHasher.hash(input.password),
+			termsAcceptedAt: now,
 			createdAt: now,
 		});
 

@@ -8,6 +8,7 @@ const validBody = {
 	email: "ana@example.com",
 	password: "12345678",
 	timezone: "America/Sao_Paulo",
+	acceptedTerms: true,
 };
 
 let router: Router;
@@ -115,6 +116,26 @@ describe("POST /v1/auth/register", () => {
 
 		expect(response.status).toBe(422);
 		expect(await errorCode(response)).toBe("invalid_timezone");
+	});
+
+	test.each([
+		["false", { ...validBody, acceptedTerms: false }],
+		["missing", { ...validBody, acceptedTerms: undefined }],
+	])(
+		"answers 422 terms_not_accepted when the terms are %s (RNF-11)",
+		async (_, body) => {
+			const response = await postRegister(body);
+
+			expect(response.status).toBe(422);
+			expect(await errorCode(response)).toBe("terms_not_accepted");
+		},
+	);
+
+	test("answers 400 malformed_request when acceptedTerms is not a boolean", async () => {
+		const response = await postRegister({ ...validBody, acceptedTerms: "yes" });
+
+		expect(response.status).toBe(400);
+		expect(await errorCode(response)).toBe("malformed_request");
 	});
 
 	test("never echoes the submitted password in an error", async () => {

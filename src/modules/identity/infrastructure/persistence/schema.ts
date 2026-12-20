@@ -18,6 +18,7 @@ export const users = pgTable("users", {
 	/** Stored normalized (trimmed, lowercase), so a plain unique constraint is case-insensitive. */
 	email: text("email").notNull().unique(USERS_EMAIL_UNIQUE),
 	passwordHash: text("password_hash").notNull(),
+	termsAcceptedAt: instant("terms_accepted_at"),
 	createdAt: instant("created_at"),
 });
 

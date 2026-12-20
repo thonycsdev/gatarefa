@@ -47,6 +47,7 @@ beforeAll(async () => {
 		email,
 		password: "12345678",
 		timezone: "UTC",
+		acceptedTerms: true,
 	}));
 });
 
