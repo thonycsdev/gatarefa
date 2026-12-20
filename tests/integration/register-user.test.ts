@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { eq, inArray } from "drizzle-orm";
 import { registerUser } from "@/modules/identity/application/use-cases/register-user.ts";
+import { DrizzleHouseholdRepository } from "@/modules/identity/infrastructure/persistence/drizzle-household-repository.ts";
 import { DrizzleIdentityUnitOfWork } from "@/modules/identity/infrastructure/persistence/drizzle-identity-unit-of-work.ts";
 import { DrizzleUserRepository } from "@/modules/identity/infrastructure/persistence/drizzle-user-repository.ts";
 import {
@@ -45,7 +46,9 @@ afterAll(async () => {
 		.where(
 			inArray(
 				users.email,
-				["ana", "race", "rollback", "duplicate", "session"].map(emailFor),
+				["ana", "race", "rollback", "duplicate", "session", "membership"].map(
+					emailFor,
+				),
 			),
 		);
 	if (createdHouseholds.length > 0) {
@@ -63,14 +66,23 @@ describe("register user against PostgreSQL", () => {
 			email: emailFor("ana").toUpperCase(),
 			password: "12345678",
 			timezone: "America/Sao_Paulo",
+			acceptedTerms: true,
+			householdName: "Casa da Ana",
 		});
 		createdHouseholds.push(result.household.id);
+
+		const [household] = await database
+			.select()
+			.from(households)
+			.where(eq(households.id, result.household.id));
+		expect(household?.name).toBe("Casa da Ana");
 
 		const [user] = await database
 			.select()
 			.from(users)
 			.where(eq(users.id, result.user.id));
 		expect(user?.email).toBe(emailFor("ana"));
+		expect(user?.termsAcceptedAt).toBeInstanceOf(Date);
 		expect(user?.passwordHash).toStartWith("$2b$12$");
 		expect(
 			await passwordHasher.verify("12345678", user?.passwordHash ?? ""),
@@ -91,12 +103,40 @@ describe("register user against PostgreSQL", () => {
 		]);
 	});
 
+	test("finds the household and role of a member, scoped by household (RNF-04)", async () => {
+		const result = await register({
+			name: "Membership",
+			email: emailFor("membership"),
+			password: "12345678",
+			timezone: "America/Sao_Paulo",
+			acceptedTerms: true,
+		});
+		createdHouseholds.push(result.household.id);
+		const repository = new DrizzleHouseholdRepository(database);
+
+		expect(
+			await repository.findMembership(result.household.id, result.user.id),
+		).toEqual({
+			household: {
+				id: result.household.id,
+				name: null,
+				timezone: "America/Sao_Paulo",
+				createdAt: expect.any(Temporal.Instant),
+			},
+			role: "owner",
+		});
+		expect(
+			await repository.findMembership(Bun.randomUUIDv7(), result.user.id),
+		).toBeNull();
+	});
+
 	test("stores the session with the SHA-256 of the refresh token, never the token", async () => {
 		const result = await register({
 			name: "Session",
 			email: emailFor("session"),
 			password: "12345678",
 			timezone: "UTC",
+			acceptedTerms: true,
 		});
 		createdHouseholds.push(result.household.id);
 
@@ -120,6 +160,7 @@ describe("register user against PostgreSQL", () => {
 			email: emailFor("race"),
 			password: "12345678",
 			timezone: "UTC",
+			acceptedTerms: true,
 		};
 		const results = await Promise.allSettled([
 			register(input),
@@ -145,6 +186,7 @@ describe("register user against PostgreSQL", () => {
 			name: "Duplicate",
 			email: emailFor("duplicate"),
 			passwordHash: "x",
+			termsAcceptedAt: Temporal.Now.instant(),
 			createdAt: Temporal.Now.instant(),
 		};
 		await repository.add(user);
@@ -165,10 +207,12 @@ describe("register user against PostgreSQL", () => {
 					name: "Rollback",
 					email,
 					passwordHash: "x",
+					termsAcceptedAt: Temporal.Now.instant(),
 					createdAt: Temporal.Now.instant(),
 				});
 				await householdRepository.add({
 					id: householdId,
+					name: null,
 					timezone: "UTC",
 					createdAt: Temporal.Now.instant(),
 				});

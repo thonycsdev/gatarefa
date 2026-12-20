@@ -2,6 +2,7 @@ import { getCurrentUser } from "./modules/identity/application/use-cases/get-cur
 import { login } from "./modules/identity/application/use-cases/login.ts";
 import { refreshSession } from "./modules/identity/application/use-cases/refresh-session.ts";
 import { registerUser } from "./modules/identity/application/use-cases/register-user.ts";
+import { DrizzleHouseholdRepository } from "./modules/identity/infrastructure/persistence/drizzle-household-repository.ts";
 import { DrizzleIdentityUnitOfWork } from "./modules/identity/infrastructure/persistence/drizzle-identity-unit-of-work.ts";
 import { DrizzleUserRepository } from "./modules/identity/infrastructure/persistence/drizzle-user-repository.ts";
 import { BunPasswordHasher } from "./modules/identity/infrastructure/security/bun-password-hasher.ts";
@@ -72,6 +73,7 @@ const router = createRouter(
 		...meRoutes({
 			getCurrentUser: getCurrentUser({
 				users: new DrizzleUserRepository(database),
+				households: new DrizzleHouseholdRepository(database),
 			}),
 		}),
 	],

@@ -66,6 +66,7 @@ These cost the most when missed; full rules are in `../documentation.md` §4.
 
 - REST + JSON under the `/v1` prefix (RNF-22).
 - One error shape everywhere: `{ "error": { "code": "...", "message": "..." } }` with standard HTTP status codes (RNF-23). Domain failures are `DomainError`s mapped to this shape in `shared/presentation/http/errors.ts`.
+- `400 malformed_request` when the body is not JSON or lacks the expected shape (missing field, wrong type); `422` when a well-formed value breaks a rule (`validation_error` from the schema, or the domain code such as `password_too_short`). `parseJsonBody` in `shared/presentation/http/validation.ts` makes this split; route error maps send domain rule violations to 422.
 - Lists paginate with `limit` and `cursor` (RNF-24).
 - Logs are structured JSON lines and never contain passwords, tokens or task content (RNF-12, RNF-29).
 

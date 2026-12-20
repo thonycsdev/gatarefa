@@ -5,6 +5,8 @@ export type User = {
 	readonly name: string;
 	readonly email: string;
 	readonly passwordHash: string;
+	/** When the user accepted the Terms of Use and Privacy Policy (RNF-11). */
+	readonly termsAcceptedAt: Temporal.Instant;
 	readonly createdAt: Temporal.Instant;
 };
 
@@ -33,11 +35,22 @@ export function assertValidPassword(password: string): void {
 	}
 }
 
+/** Signing up requires accepting the Terms of Use and Privacy Policy (RNF-11). */
+export function assertTermsAccepted(acceptedTerms: boolean | undefined): void {
+	if (acceptedTerms !== true) {
+		throw new DomainError(
+			"terms_not_accepted",
+			"The Terms of Use and Privacy Policy must be accepted",
+		);
+	}
+}
+
 export function createUser(input: {
 	id: string;
 	name: string;
 	email: string;
 	passwordHash: string;
+	termsAcceptedAt: Temporal.Instant;
 	createdAt: Temporal.Instant;
 }): User {
 	const name = input.name.trim();
@@ -49,6 +62,7 @@ export function createUser(input: {
 		name,
 		email: normalizeEmail(input.email),
 		passwordHash: input.passwordHash,
+		termsAcceptedAt: input.termsAcceptedAt,
 		createdAt: input.createdAt,
 	};
 }

@@ -22,6 +22,26 @@ describe("isValidTimezone (RNF-16)", () => {
 });
 
 describe("createHousehold", () => {
+	const base = {
+		id: "id-1",
+		timezone: "UTC",
+		createdAt: Temporal.Instant.from("2026-12-10T12:00:00Z"),
+	};
+
+	test("trims the name", () => {
+		expect(createHousehold({ ...base, name: "  Nossa casa " }).name).toBe(
+			"Nossa casa",
+		);
+	});
+
+	test.each([
+		["missing", undefined],
+		["null", null],
+		["blank", "   "],
+	])("has no name when the name is %s", (_, name) => {
+		expect(createHousehold({ ...base, name }).name).toBeNull();
+	});
+
 	test("throws invalid_timezone for an unknown zone", () => {
 		expect(() =>
 			createHousehold({

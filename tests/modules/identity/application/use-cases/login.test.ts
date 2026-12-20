@@ -10,6 +10,7 @@ beforeEach(async () => {
 		email: "ana@example.com",
 		password: "12345678",
 		timezone: "America/Sao_Paulo",
+		acceptedTerms: true,
 	});
 });
 

@@ -24,6 +24,8 @@ const registerAna = async () => {
 				email: "ana@example.com",
 				password: "12345678",
 				timezone: "America/Sao_Paulo",
+				acceptedTerms: true,
+				householdName: "Casa da Ana",
 			}),
 		}),
 	);
@@ -41,7 +43,7 @@ const getMe = (authorization?: string) =>
 	);
 
 describe("GET /v1/me", () => {
-	test("answers 200 with the profile for the access token returned at registration", async () => {
+	test("answers 200 with the profile and household for the access token returned at registration", async () => {
 		const { accessToken } = await registerAna();
 
 		const response = await getMe(`Bearer ${accessToken}`);
@@ -49,7 +51,24 @@ describe("GET /v1/me", () => {
 		expect(response.status).toBe(200);
 		expect(await response.json()).toEqual({
 			user: { id: "id-2", name: "Ana", email: "ana@example.com" },
-			household: { id: "id-1" },
+			household: {
+				id: "id-1",
+				name: "Casa da Ana",
+				timezone: "America/Sao_Paulo",
+				role: "owner",
+			},
+		});
+	});
+
+	test("answers 401 household_membership_not_found when the user left the household", async () => {
+		const { accessToken } = await registerAna();
+		unitOfWork.households.members.splice(0);
+
+		const response = await getMe(`Bearer ${accessToken}`);
+
+		expect(response.status).toBe(401);
+		expect(await response.json()).toMatchObject({
+			error: { code: "household_membership_not_found" },
 		});
 	});
 

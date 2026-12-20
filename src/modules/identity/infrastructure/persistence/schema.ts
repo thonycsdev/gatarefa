@@ -18,11 +18,14 @@ export const users = pgTable("users", {
 	/** Stored normalized (trimmed, lowercase), so a plain unique constraint is case-insensitive. */
 	email: text("email").notNull().unique(USERS_EMAIL_UNIQUE),
 	passwordHash: text("password_hash").notNull(),
+	termsAcceptedAt: instant("terms_accepted_at"),
 	createdAt: instant("created_at"),
 });
 
 export const households = pgTable("households", {
 	id: uuid("id").primaryKey(),
+	/** Null until the couple names the household; the app shows a translated default. */
+	name: text("name"),
 	timezone: text("timezone").notNull(),
 	createdAt: instant("created_at"),
 });
@@ -36,7 +39,7 @@ export const householdMembers = pgTable(
 		userId: uuid("user_id")
 			.notNull()
 			.references(() => users.id, { onDelete: "cascade" }),
-		role: text("role", { enum: ["owner", "member"] }).notNull(),
+		role: text("role", { enum: ["owner", "partner"] }).notNull(),
 		joinedAt: instant("joined_at"),
 	},
 	(table) => [primaryKey({ columns: [table.householdId, table.userId] })],

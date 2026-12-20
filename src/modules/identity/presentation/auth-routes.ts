@@ -13,6 +13,9 @@ const registerBodySchema = z.object({
 	email: z.email().max(254),
 	password: z.string(),
 	timezone: z.string().min(1),
+	// Optional in the shape so a missing value is a rule violation (422), like `false`.
+	acceptedTerms: z.boolean().optional(),
+	householdName: z.string().trim().max(100).nullish(),
 });
 
 const loginBodySchema = z.object({
@@ -27,10 +30,11 @@ const refreshBodySchema = z.object({
 /** HTTP status for each domain error code these routes can produce. */
 const STATUS_BY_ERROR_CODE: Record<string, number> = {
 	email_already_registered: 409,
-	password_too_short: 400,
-	password_too_long: 400,
-	invalid_name: 400,
-	invalid_timezone: 400,
+	password_too_short: 422,
+	password_too_long: 422,
+	invalid_name: 422,
+	invalid_timezone: 422,
+	terms_not_accepted: 422,
 	invalid_credentials: 401,
 	invalid_refresh_token: 401,
 };

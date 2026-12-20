@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
+	assertTermsAccepted,
 	assertValidPassword,
 	createUser,
 	normalizeEmail,
@@ -36,8 +37,29 @@ describe("assertValidPassword (RF-01)", () => {
 	});
 });
 
+describe("assertTermsAccepted (RNF-11)", () => {
+	test.each([
+		["false", false],
+		["missing", undefined],
+	])("rejects terms %s", (_, accepted) => {
+		expect(() => assertTermsAccepted(accepted)).toThrow(
+			expect.objectContaining({ code: "terms_not_accepted" }),
+		);
+	});
+
+	test("accepts true", () => {
+		expect(() => assertTermsAccepted(true)).not.toThrow();
+	});
+});
+
 describe("createUser", () => {
-	const base = { id: "id-1", email: "a@b.com", passwordHash: "h", createdAt };
+	const base = {
+		id: "id-1",
+		email: "a@b.com",
+		passwordHash: "h",
+		termsAcceptedAt: createdAt,
+		createdAt,
+	};
 
 	test("trims the name and normalizes the email", () => {
 		const user = createUser({ ...base, name: "  Ana ", email: " A@B.com" });

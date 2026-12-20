@@ -8,6 +8,7 @@ const validBody = {
 	email: "ana@example.com",
 	password: "12345678",
 	timezone: "America/Sao_Paulo",
+	acceptedTerms: true,
 };
 
 let router: Router;
@@ -35,7 +36,7 @@ describe("POST /v1/auth/register", () => {
 		expect(response.status).toBe(201);
 		expect(await response.json()).toEqual({
 			user: { id: "id-2", name: "Ana", email: "ana@example.com" },
-			household: { id: "id-1", timezone: "America/Sao_Paulo" },
+			household: { id: "id-1", name: null, timezone: "America/Sao_Paulo" },
 			tokens: {
 				tokenType: "Bearer",
 				accessToken: expect.stringMatching(/^[\w-]+\.[\w-]+\.[\w-]+$/),
@@ -44,6 +45,28 @@ describe("POST /v1/auth/register", () => {
 				refreshTokenExpiresAt: "2027-01-09T12:00:00Z",
 			},
 		});
+	});
+
+	test("accepts an optional household name", async () => {
+		const response = await postRegister({
+			...validBody,
+			householdName: "Casa da Ana",
+		});
+
+		expect(response.status).toBe(201);
+		expect(await response.json()).toMatchObject({
+			household: { name: "Casa da Ana" },
+		});
+	});
+
+	test("answers 422 validation_error for a household name over 100 characters", async () => {
+		const response = await postRegister({
+			...validBody,
+			householdName: "a".repeat(101),
+		});
+
+		expect(response.status).toBe(422);
+		expect(await errorCode(response)).toBe("validation_error");
 	});
 
 	test("sets no cookie: the app sends the token as Authorization: Bearer (RNF-03)", async () => {
@@ -71,41 +94,70 @@ describe("POST /v1/auth/register", () => {
 		});
 	});
 
-	test("answers 400 validation_error for malformed JSON", async () => {
+	test("answers 400 malformed_request for malformed JSON", async () => {
 		const response = await postRegister("{not json");
 
 		expect(response.status).toBe(400);
-		expect(await errorCode(response)).toBe("validation_error");
+		expect(await errorCode(response)).toBe("malformed_request");
 	});
 
 	test.each([
 		["missing name", { ...validBody, name: undefined }],
-		["blank name", { ...validBody, name: "   " }],
-		["invalid email", { ...validBody, email: "not-an-email" }],
 		["missing password", { ...validBody, password: undefined }],
 		["missing timezone", { ...validBody, timezone: undefined }],
-	])("answers 400 validation_error for %s", async (_, body) => {
+		["a password that is not a string", { ...validBody, password: 12345678 }],
+	])("answers 400 malformed_request for %s", async (_, body) => {
 		const response = await postRegister(body);
 
 		expect(response.status).toBe(400);
+		expect(await errorCode(response)).toBe("malformed_request");
+	});
+
+	test.each([
+		["blank name", { ...validBody, name: "   " }],
+		["invalid email", { ...validBody, email: "not-an-email" }],
+	])("answers 422 validation_error for %s", async (_, body) => {
+		const response = await postRegister(body);
+
+		expect(response.status).toBe(422);
 		expect(await errorCode(response)).toBe("validation_error");
 	});
 
-	test("answers 400 password_too_short for a 7-character password", async () => {
+	test("answers 422 password_too_short for a 7-character password", async () => {
 		const response = await postRegister({ ...validBody, password: "1234567" });
 
-		expect(response.status).toBe(400);
+		expect(response.status).toBe(422);
 		expect(await errorCode(response)).toBe("password_too_short");
 	});
 
-	test("answers 400 invalid_timezone for an unknown zone", async () => {
+	test("answers 422 invalid_timezone for an unknown zone", async () => {
 		const response = await postRegister({
 			...validBody,
 			timezone: "Mars/Olympus",
 		});
 
-		expect(response.status).toBe(400);
+		expect(response.status).toBe(422);
 		expect(await errorCode(response)).toBe("invalid_timezone");
+	});
+
+	test.each([
+		["false", { ...validBody, acceptedTerms: false }],
+		["missing", { ...validBody, acceptedTerms: undefined }],
+	])(
+		"answers 422 terms_not_accepted when the terms are %s (RNF-11)",
+		async (_, body) => {
+			const response = await postRegister(body);
+
+			expect(response.status).toBe(422);
+			expect(await errorCode(response)).toBe("terms_not_accepted");
+		},
+	);
+
+	test("answers 400 malformed_request when acceptedTerms is not a boolean", async () => {
+		const response = await postRegister({ ...validBody, acceptedTerms: "yes" });
+
+		expect(response.status).toBe(400);
+		expect(await errorCode(response)).toBe("malformed_request");
 	});
 
 	test("never echoes the submitted password in an error", async () => {
@@ -157,13 +209,13 @@ describe("POST /v1/auth/login", () => {
 		});
 	});
 
-	test("answers 400 validation_error for a missing password", async () => {
+	test("answers 400 malformed_request for a missing password", async () => {
 		const response = await router(
 			postJson("/v1/auth/login", { email: "ana@example.com" }),
 		);
 
 		expect(response.status).toBe(400);
-		expect(await errorCode(response)).toBe("validation_error");
+		expect(await errorCode(response)).toBe("malformed_request");
 	});
 });
 
@@ -204,11 +256,11 @@ describe("POST /v1/auth/refresh", () => {
 		expect(await errorCode(response)).toBe("invalid_refresh_token");
 	});
 
-	test("answers 400 validation_error without a refresh token", async () => {
+	test("answers 400 malformed_request without a refresh token", async () => {
 		const response = await router(postJson("/v1/auth/refresh", {}));
 
 		expect(response.status).toBe(400);
-		expect(await errorCode(response)).toBe("validation_error");
+		expect(await errorCode(response)).toBe("malformed_request");
 	});
 
 	test("does not accept the access token in place of the refresh token", async () => {
