@@ -1,4 +1,5 @@
 import { getCurrentUser } from "@/modules/identity/application/use-cases/get-current-user.ts";
+import { logOut } from "@/modules/identity/application/use-cases/log-out.ts";
 import { login } from "@/modules/identity/application/use-cases/login.ts";
 import { refreshSession } from "@/modules/identity/application/use-cases/refresh-session.ts";
 import { registerUser } from "@/modules/identity/application/use-cases/register-user.ts";
@@ -51,6 +52,7 @@ export function createIdentityTestKit() {
 		registerUser: registerUser(shared),
 		login: login(shared),
 		refreshSession: refreshSession(shared),
+		logOut: logOut(shared),
 		getCurrentUser: getCurrentUser({
 			users: unitOfWork.users,
 			households: unitOfWork.households,

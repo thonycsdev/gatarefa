@@ -4,6 +4,7 @@ import { errorResponse } from "../../../shared/presentation/http/errors.ts";
 import type { Route } from "../../../shared/presentation/http/router.ts";
 import { parseJsonBody } from "../../../shared/presentation/http/validation.ts";
 import type { SessionTokens } from "../application/issue-session.ts";
+import type { LogOut } from "../application/use-cases/log-out.ts";
 import type { Login } from "../application/use-cases/login.ts";
 import type { RefreshSession } from "../application/use-cases/refresh-session.ts";
 import type { RegisterUser } from "../application/use-cases/register-user.ts";
@@ -43,6 +44,7 @@ export function authRoutes(dependencies: {
 	registerUser: RegisterUser;
 	login: Login;
 	refreshSession: RefreshSession;
+	logOut: LogOut;
 }): readonly Route[] {
 	return [
 		{
@@ -102,6 +104,19 @@ export function authRoutes(dependencies: {
 				} catch (error) {
 					return domainErrorResponse(error);
 				}
+			},
+		},
+		{
+			method: "POST",
+			path: "/auth/logout",
+			// The refresh token is the credential, so a device can sign out after its access token expired.
+			public: true,
+			handler: async (request) => {
+				const body = await parseJsonBody(request, refreshBodySchema);
+				if (!body.ok) return body.response;
+
+				await dependencies.logOut(body.data);
+				return new Response(null, { status: 204 });
 			},
 		},
 	];

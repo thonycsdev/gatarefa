@@ -1,4 +1,5 @@
 import { getCurrentUser } from "./modules/identity/application/use-cases/get-current-user.ts";
+import { logOut } from "./modules/identity/application/use-cases/log-out.ts";
 import { login } from "./modules/identity/application/use-cases/login.ts";
 import { refreshSession } from "./modules/identity/application/use-cases/refresh-session.ts";
 import { registerUser } from "./modules/identity/application/use-cases/register-user.ts";
@@ -66,6 +67,11 @@ const router = createRouter(
 			refreshSession: refreshSession({
 				refreshTokenGenerator,
 				tokenSigner,
+				unitOfWork: identityUnitOfWork,
+				clock,
+			}),
+			logOut: logOut({
+				refreshTokenGenerator,
 				unitOfWork: identityUnitOfWork,
 				clock,
 			}),

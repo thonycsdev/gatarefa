@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { eq, inArray } from "drizzle-orm";
+import { logOut } from "@/modules/identity/application/use-cases/log-out.ts";
 import { login } from "@/modules/identity/application/use-cases/login.ts";
 import { refreshSession } from "@/modules/identity/application/use-cases/refresh-session.ts";
 import { registerUser } from "@/modules/identity/application/use-cases/register-user.ts";
@@ -34,6 +35,7 @@ const dependencies = {
 const register = registerUser(dependencies);
 const signIn = login(dependencies);
 const refresh = refreshSession(dependencies);
+const signOut = logOut(dependencies);
 
 const email = `login-${Bun.randomUUIDv7()}@integration.test`;
 let userId: string;
@@ -76,7 +78,7 @@ const sessionOf = async (refreshToken: string) => {
 	return row;
 };
 
-describe("login and refresh against PostgreSQL", () => {
+describe("login, refresh and logout against PostgreSQL", () => {
 	test("login verifies the bcrypt hash and stores a new session", async () => {
 		const { tokens } = await signIn({ email, password: "12345678" });
 
@@ -145,5 +147,26 @@ describe("login and refresh against PostgreSQL", () => {
 		expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
 		const rejected = results.find((r) => r.status === "rejected");
 		expect(rejected?.reason).toMatchObject({ code: "invalid_refresh_token" });
+	});
+
+	test("logout revokes only that session, and repeating it is harmless", async () => {
+		const { tokens } = await signIn({ email, password: "12345678" });
+		const { tokens: other } = await signIn({ email, password: "12345678" });
+
+		await signOut({ refreshToken: tokens.refreshToken });
+		const revokedAt = (await sessionOf(tokens.refreshToken))?.revokedAt;
+		await signOut({ refreshToken: tokens.refreshToken });
+
+		expect(revokedAt).toBeInstanceOf(Date);
+		expect((await sessionOf(tokens.refreshToken))?.revokedAt).toEqual(
+			revokedAt ?? null,
+		);
+		await expect(
+			refresh({ refreshToken: tokens.refreshToken }),
+		).rejects.toMatchObject({ code: "invalid_refresh_token" });
+		expect((await sessionOf(other.refreshToken))?.revokedAt).toBeNull();
+		await expect(
+			refresh({ refreshToken: other.refreshToken }),
+		).resolves.toBeDefined();
 	});
 });
