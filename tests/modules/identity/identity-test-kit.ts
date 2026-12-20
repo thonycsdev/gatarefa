@@ -51,7 +51,10 @@ export function createIdentityTestKit() {
 		registerUser: registerUser(shared),
 		login: login(shared),
 		refreshSession: refreshSession(shared),
-		getCurrentUser: getCurrentUser({ users: unitOfWork.users }),
+		getCurrentUser: getCurrentUser({
+			users: unitOfWork.users,
+			households: unitOfWork.households,
+		}),
 	};
 	const router = createRouter(
 		[...authRoutes(useCases), ...meRoutes(useCases)],
