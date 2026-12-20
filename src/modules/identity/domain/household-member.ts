@@ -1,4 +1,4 @@
-export type HouseholdRole = "owner" | "member";
+export type HouseholdRole = "owner" | "partner";
 
 /** Links a user to a household. The model supports N members; the MVP limit of 2 is enforced by use cases (RN-13). */
 export type HouseholdMember = {

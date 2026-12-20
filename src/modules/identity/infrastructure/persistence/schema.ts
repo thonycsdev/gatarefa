@@ -36,7 +36,7 @@ export const householdMembers = pgTable(
 		userId: uuid("user_id")
 			.notNull()
 			.references(() => users.id, { onDelete: "cascade" }),
-		role: text("role", { enum: ["owner", "member"] }).notNull(),
+		role: text("role", { enum: ["owner", "partner"] }).notNull(),
 		joinedAt: instant("joined_at"),
 	},
 	(table) => [primaryKey({ columns: [table.householdId, table.userId] })],
