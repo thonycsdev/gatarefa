@@ -27,10 +27,10 @@ const refreshBodySchema = z.object({
 /** HTTP status for each domain error code these routes can produce. */
 const STATUS_BY_ERROR_CODE: Record<string, number> = {
 	email_already_registered: 409,
-	password_too_short: 400,
-	password_too_long: 400,
-	invalid_name: 400,
-	invalid_timezone: 400,
+	password_too_short: 422,
+	password_too_long: 422,
+	invalid_name: 422,
+	invalid_timezone: 422,
 	invalid_credentials: 401,
 	invalid_refresh_token: 401,
 };
