@@ -23,11 +23,13 @@ export type RegisterUserInput = {
 	timezone: string;
 	/** Must be `true`; the acceptance instant is stored (RNF-11). */
 	acceptedTerms?: boolean | undefined;
+	/** Optional; without it the household has no name yet. */
+	householdName?: string | null | undefined;
 };
 
 export type RegisterUserOutput = {
 	user: { id: string; name: string; email: string };
-	household: { id: string; timezone: string };
+	household: { id: string; name: string | null; timezone: string };
 	tokens: SessionTokens;
 };
 
@@ -58,6 +60,7 @@ export function registerUser(
 		const email = normalizeEmail(input.email);
 		const household = createHousehold({
 			id: idGenerator.generate(),
+			name: input.householdName,
 			timezone: input.timezone,
 			createdAt: now,
 		});
@@ -97,7 +100,11 @@ export function registerUser(
 
 		return {
 			user: { id: user.id, name: user.name, email: user.email },
-			household: { id: household.id, timezone: household.timezone },
+			household: {
+				id: household.id,
+				name: household.name,
+				timezone: household.timezone,
+			},
 			tokens,
 		};
 	};

@@ -29,6 +29,13 @@
       "when": 1797725934184,
       "tag": "0003_add_terms_accepted_at_to_users",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797725979815,
+      "tag": "0004_add_name_to_households",
+      "breakpoints": true
     }
   ]
 }

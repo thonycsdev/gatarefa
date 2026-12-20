@@ -15,6 +15,7 @@ const registerBodySchema = z.object({
 	timezone: z.string().min(1),
 	// Optional in the shape so a missing value is a rule violation (422), like `false`.
 	acceptedTerms: z.boolean().optional(),
+	householdName: z.string().trim().max(100).nullish(),
 });
 
 const loginBodySchema = z.object({

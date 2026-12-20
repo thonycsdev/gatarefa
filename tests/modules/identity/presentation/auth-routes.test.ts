@@ -36,7 +36,7 @@ describe("POST /v1/auth/register", () => {
 		expect(response.status).toBe(201);
 		expect(await response.json()).toEqual({
 			user: { id: "id-2", name: "Ana", email: "ana@example.com" },
-			household: { id: "id-1", timezone: "America/Sao_Paulo" },
+			household: { id: "id-1", name: null, timezone: "America/Sao_Paulo" },
 			tokens: {
 				tokenType: "Bearer",
 				accessToken: expect.stringMatching(/^[\w-]+\.[\w-]+\.[\w-]+$/),
@@ -45,6 +45,28 @@ describe("POST /v1/auth/register", () => {
 				refreshTokenExpiresAt: "2027-01-09T12:00:00Z",
 			},
 		});
+	});
+
+	test("accepts an optional household name", async () => {
+		const response = await postRegister({
+			...validBody,
+			householdName: "Casa da Ana",
+		});
+
+		expect(response.status).toBe(201);
+		expect(await response.json()).toMatchObject({
+			household: { name: "Casa da Ana" },
+		});
+	});
+
+	test("answers 422 validation_error for a household name over 100 characters", async () => {
+		const response = await postRegister({
+			...validBody,
+			householdName: "a".repeat(101),
+		});
+
+		expect(response.status).toBe(422);
+		expect(await errorCode(response)).toBe("validation_error");
 	});
 
 	test("sets no cookie: the app sends the token as Authorization: Bearer (RNF-03)", async () => {

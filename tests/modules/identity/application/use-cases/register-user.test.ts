@@ -45,16 +45,30 @@ describe("registerUser", () => {
 		});
 		expect(result.household).toEqual({
 			id: "id-1",
+			name: null,
 			timezone: "America/Sao_Paulo",
 		});
 		expect(unitOfWork.households.households.get("id-1")).toEqual({
 			id: "id-1",
+			name: null,
 			timezone: "America/Sao_Paulo",
 			createdAt: now,
 		});
 		expect(unitOfWork.households.members).toEqual([
 			{ householdId: "id-1", userId: "id-2", role: "owner", joinedAt: now },
 		]);
+	});
+
+	test("names the household when a name is given, trimmed", async () => {
+		const result = await register({
+			...validInput,
+			householdName: "  Casa da Ana ",
+		});
+
+		expect(result.household.name).toBe("Casa da Ana");
+		expect(unitOfWork.households.households.get("id-1")?.name).toBe(
+			"Casa da Ana",
+		);
 	});
 
 	test("stores only the password hash (RNF-02)", async () => {

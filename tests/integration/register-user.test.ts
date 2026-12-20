@@ -64,8 +64,15 @@ describe("register user against PostgreSQL", () => {
 			password: "12345678",
 			timezone: "America/Sao_Paulo",
 			acceptedTerms: true,
+			householdName: "Casa da Ana",
 		});
 		createdHouseholds.push(result.household.id);
+
+		const [household] = await database
+			.select()
+			.from(households)
+			.where(eq(households.id, result.household.id));
+		expect(household?.name).toBe("Casa da Ana");
 
 		const [user] = await database
 			.select()
@@ -175,6 +182,7 @@ describe("register user against PostgreSQL", () => {
 				});
 				await householdRepository.add({
 					id: householdId,
+					name: null,
 					timezone: "UTC",
 					createdAt: Temporal.Now.instant(),
 				});

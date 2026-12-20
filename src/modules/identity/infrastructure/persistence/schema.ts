@@ -24,6 +24,8 @@ export const users = pgTable("users", {
 
 export const households = pgTable("households", {
 	id: uuid("id").primaryKey(),
+	/** Null until the couple names the household; the app shows a translated default. */
+	name: text("name"),
 	timezone: text("timezone").notNull(),
 	createdAt: instant("created_at"),
 });
